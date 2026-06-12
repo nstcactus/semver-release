@@ -1,0 +1,23 @@
+{
+  "name": "@nstcactus/semver-release",
+  "version": "1.0.0",
+  "description": "A script to automate semver releases following keepachangelog.com conventions",
+  "type": "module",
+  "bin": {
+    "semver-release": "./bin/semver-release.js"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "keywords": [
+    "semver",
+    "release",
+    "changelog",
+    "keepachangelog"
+  ],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "vitest": "^4.1.8"
+  }
+}
