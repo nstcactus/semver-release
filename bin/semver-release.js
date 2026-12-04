@@ -5,6 +5,7 @@ import path from 'path';
 import { execSync } from 'child_process';
 import readline from 'readline';
 import semver from 'semver';
+import * as diff from 'diff';
 
 const changelogPath = path.resolve(process.cwd(), 'CHANGELOG.md');
 
@@ -20,6 +21,7 @@ Options:
   --no-prefix       Disable the 'v' prefix for git tags (default: prefix with 'v')
   --no-commit       Do not commit or tag changes
   --force           Disable confirmation prompt
+  --dry-run         Show what would happen without making changes
 `);
 }
 
@@ -29,6 +31,7 @@ function parseArgs(args) {
     let usePrefix = true;
     let doCommit = true;
     let force = false;
+    let dryRun = false;
 
     for (let i = 0; i < args.length; i++) {
         const arg = args[i];
@@ -57,6 +60,9 @@ function parseArgs(args) {
         else if (arg === '--force') {
             force = true;
         }
+        else if (arg === '--dry-run') {
+            dryRun = true;
+        }
         else if (arg === '--help') {
             printUsage();
             process.exit(0);
@@ -67,7 +73,7 @@ function parseArgs(args) {
         releaseType = 'minor';
     }
 
-    return { releaseType, forcedVersion, usePrefix, doCommit, force };
+    return { releaseType, forcedVersion, usePrefix, doCommit, force, dryRun };
 }
 
 function getChangelog() {
@@ -170,8 +176,14 @@ function updateLinks(lines, newVersion, lastVersion, usePrefix) {
     }
 }
 
-function gitCommitAndTag(version, usePrefix) {
+function gitCommitAndTag(version, usePrefix, dryRun) {
     const tag = (usePrefix ? 'v' : '') + version;
+    if (dryRun) {
+        console.log('[Dry Run] Would execute: git add CHANGELOG.md');
+        console.log(`[Dry Run] Would execute: git commit -m "release: ${version}"`);
+        console.log(`[Dry Run] Would execute: git tag -a ${tag} -m "release: ${version}"`);
+        return;
+    }
     try {
         execSync(`git add CHANGELOG.md`, { stdio: 'inherit' });
         execSync(`git commit -m "release: ${version}"`, { stdio: 'inherit' });
@@ -184,7 +196,7 @@ function gitCommitAndTag(version, usePrefix) {
 }
 
 async function run() {
-    const { releaseType, forcedVersion, usePrefix, doCommit, force } = parseArgs(process.argv.slice(2));
+    const { releaseType, forcedVersion, usePrefix, doCommit, force, dryRun } = parseArgs(process.argv.slice(2));
     const { lines } = getChangelog();
 
     const lastVersion = findLastVersion(lines);
@@ -196,7 +208,9 @@ async function run() {
     const newVersion = determineNewVersion(lastVersion, forcedVersion, releaseType);
     console.log(`New version: ${newVersion}`);
 
-    await confirmRelease(newVersion, force, !!forcedVersion);
+    if (!dryRun) {
+        await confirmRelease(newVersion, force, !!forcedVersion);
+    }
 
     const { content: unreleasedContent, unreleasedHeaderIndex, nextHeaderIndex } = extractUnreleasedContent(lines);
     if (unreleasedContent.length === 0) console.warn('Warning: [Unreleased] section is empty.');
@@ -216,11 +230,20 @@ async function run() {
 
     updateLinks(newChangelogLines, newVersion, lastVersion, usePrefix);
 
-    fs.writeFileSync(changelogPath, newChangelogLines.join('\n'));
-    console.log('Updated CHANGELOG.md');
+    const newContent = newChangelogLines.join('\n');
+
+    if (dryRun) {
+        console.log(`\n[Dry Run] Target version: ${newVersion}`);
+        console.log('[Dry Run] Diff for CHANGELOG.md:');
+        const changes = diff.createPatch('CHANGELOG.md', lines.join('\n'), newContent);
+        console.log(changes);
+    } else {
+        fs.writeFileSync(changelogPath, newContent);
+        console.log('Updated CHANGELOG.md');
+    }
 
     if (doCommit) {
-        gitCommitAndTag(newVersion, usePrefix);
+        gitCommitAndTag(newVersion, usePrefix, dryRun);
     }
 }
 

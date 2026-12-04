@@ -58,6 +58,7 @@ node ./node_modules/.bin/semver-release [options]
 | `--patch`         | Increment the patch version (e.g., 1.2.3 -> 1.2.4).                             |
 | `--version <ver>` | Specify the new version explicitly (e.g., `1.2.3-rc.1`). Bypasses confirmation. |
 | `--force`         | Disable the confirmation prompt.                                                |
+| `--dry-run`       | Print what would be done and exit without any change.                           |
 | `--no-prefix`     | Disable the `v` prefix for git tags (default: tags are prefixed with `v`).      |
 | `--no-commit`     | Update `CHANGELOG.md` but do not perform git commit or tag.                     |
 | `--help`          | Display usage information.                                                      |
