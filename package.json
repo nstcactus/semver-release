@@ -6,6 +6,14 @@
   "bin": {
     "semver-release": "./bin/semver-release.js"
   },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nstcactus/semver-release"
+  },
+  "bugs": {
+    "url": "https://github.com/nstcactus/semver-release/issues"
+  },
+  "homepage": "https://github.com/nstcactus/semver-release",
   "scripts": {
     "test": "vitest run"
   },
