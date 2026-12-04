@@ -4,6 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { execSync } from 'child_process';
 import readline from 'readline';
+import semver from 'semver';
 
 const changelogPath = path.resolve(process.cwd(), 'CHANGELOG.md');
 
@@ -91,27 +92,19 @@ function findLastVersion(lines) {
     throw new Error('Could not determine the last version from CHANGELOG.md');
 }
 
-function incrementVersion(current, type) {
-    const baseMatch = current.match(/^(\d+)\.(\d+)\.(\d+)/);
-    if (!baseMatch) {
-        throw new Error(`Invalid version format: ${current}`);
-    }
-    let [_, major, minor, patch] = baseMatch.map(Number);
-    if (type === 'major') {
-        major++; minor = 0; patch = 0;
-    } else if (type === 'minor') {
-        minor++; patch = 0;
-    } else if (type === 'patch') {
-        patch++;
-    }
-    return `${major}.${minor}.${patch}`;
-}
-
 function determineNewVersion(lastVersion, forcedVersion, releaseType) {
     if (forcedVersion) {
-        return forcedVersion.replace(/^v/, '');
+        const cleaned = semver.clean(forcedVersion);
+        if (!cleaned) {
+            throw new Error(`Invalid version format: ${forcedVersion}`);
+        }
+        return cleaned;
     }
-    return incrementVersion(lastVersion, releaseType);
+    const inc = semver.inc(lastVersion, releaseType);
+    if (!inc) {
+        throw new Error(`Could not increment version ${lastVersion} with type ${releaseType}`);
+    }
+    return inc;
 }
 
 async function confirmRelease(version, force, isForcedVersion) {
@@ -195,6 +188,9 @@ async function run() {
     const { lines } = getChangelog();
 
     const lastVersion = findLastVersion(lines);
+    if (!semver.valid(lastVersion)) {
+        throw new Error(`Last version found in CHANGELOG.md is not a valid semver: ${lastVersion}`);
+    }
     console.log(`Last version found: ${lastVersion}`);
 
     const newVersion = determineNewVersion(lastVersion, forcedVersion, releaseType);

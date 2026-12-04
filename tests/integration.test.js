@@ -119,9 +119,9 @@ All notable changes to this project will be documented in this file.
         runScript(['--patch']);
         const content = fs.readFileSync(changelogPath, 'utf8');
 
-        // It should increment based on the numeric part
-        expect(content).toContain('## [1.2.4] -');
-        expect(content).toContain('[1.2.4]: https://github.com/user/repo/compare/v1.2.3-rc.2...v1.2.4');
-        expect(content).toContain('[unreleased]: https://github.com/user/repo/compare/v1.2.4...main');
+        // It should increment based on the numeric part, completing the version
+        expect(content).toContain('## [1.2.3] -');
+        expect(content).toContain('[1.2.3]: https://github.com/user/repo/compare/v1.2.3-rc.2...v1.2.3');
+        expect(content).toContain('[unreleased]: https://github.com/user/repo/compare/v1.2.3...main');
     });
 });
