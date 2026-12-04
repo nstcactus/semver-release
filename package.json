@@ -1,6 +1,6 @@
 {
   "name": "@nstcactus/semver-release",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A script to automate semver releases following keepachangelog.com conventions",
   "type": "module",
   "bin": {

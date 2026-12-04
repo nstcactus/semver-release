@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+
+## [1.1.0] - 2026-12-04
+
 ### Added
 
 - add a `--dry-run` flag
@@ -27,5 +30,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - add README.md
 
 
-[unreleased]: https://github.com/nstcactus/semver-release/compare/v1.0.0...main
+[unreleased]: https://github.com/nstcactus/semver-release/compare/v1.1.0...main
+[1.1.0]: https://github.com/nstcactus/semver-release/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/nstcactus/semver-release/compare/v0.9.0...v1.0.0
